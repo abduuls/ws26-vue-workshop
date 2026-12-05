@@ -7,7 +7,7 @@ const tripsStore = useTripsStore();
 const { trips } = storeToRefs(tripsStore);
 
 const onTripDeleted = (id: number) => {
-    alert(`Trip ${id} was deleted`);
+    tripsStore.removeTrip(id);
 }
 </script>
 
