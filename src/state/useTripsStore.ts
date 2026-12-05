@@ -33,5 +33,9 @@ export const useTripsStore = defineStore('trips', () => {
         return trips.value.find((trip) => trip.id === id);
     }
 
-    return { trips, getTripById, tripsInFuture };
+    function addTrip(trip: Omit<Trip, 'id'>) {
+        trips.value.push({ ...trip, id: Date.now() });
+    }
+
+    return { trips, getTripById, tripsInFuture, addTrip };
 })
