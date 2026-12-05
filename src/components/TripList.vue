@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { useTripsStore } from '@/state/useTripsStore.ts';
+import { storeToRefs } from 'pinia';
 import TripListItem from './TripListItem.vue';
-const tripsStore = useTripsStore();
-const { tripsInFuture } = tripsStore;
 
-const vHighlight = {
-  mounted: (el: HTMLElement) => {
-    el.classList.add('is-highlight')
-  }
-}
+const tripsStore = useTripsStore();
+const { trips } = storeToRefs(tripsStore);
 
 const onTripDeleted = (id: number) => {
     alert(`Trip ${id} was deleted`);
@@ -16,14 +12,10 @@ const onTripDeleted = (id: number) => {
 </script>
 
 <template>
-  <h2 v-highlight>You have so many trips!</h2>
-  <ul>
-    <TripListItem v-for="trip in tripsInFuture" :key="trip.id" :trip="trip" @trip-deleted="onTripDeleted" />
+  <p v-if="trips.length === 0">No trips yet. Add your first one!</p>
+  <ul v-else>
+    <TripListItem v-for="trip in trips" :key="trip.id" :trip="trip" @trip-deleted="onTripDeleted" />
   </ul>
 </template>
 
-<style scoped>
-.is-highlight {
-    color: yellow;
-}
-</style>
+<style scoped></style>

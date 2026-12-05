@@ -1,22 +1,37 @@
 import { defineStore } from "pinia";
-import { trips as mockTrips } from '../_mockData_/trips';
 import type { Trip } from "@/App.vue";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+
+const STORAGE_KEY = 'trips';
+
+function loadTrips(): Trip[] {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+        return [];
+    }
+    try {
+        return JSON.parse(stored) as Trip[];
+    } catch {
+        return [];
+    }
+}
 
 export const useTripsStore = defineStore('trips', () => {
-    const trips = ref(mockTrips);
+    const trips = ref<Trip[]>(loadTrips());
+
+    watch(trips, (newTrips) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newTrips));
+    }, { deep: true });
 
     const tripsInFuture = computed(() => {
-        const futureTrips = trips.value.filter(({ date }) => date > '2026-11-23');
-        return futureTrips;
+        const today = new Date().toISOString().slice(0, 10);
+        return trips.value.filter(({ date }) => date >= today);
     });
 
     function getTripById(id: number): Trip | undefined {
         return trips.value.find((trip) => trip.id === id);
     }
-
-    // function removeTrip(id: number)
-    // function addTrip(id: number)
 
     return { trips, getTripById, tripsInFuture };
 })
